@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KBMiner — MRE-KDD+ OLAM Framework</title>
+  <meta name="description" content="Modular Python prototype and interactive KBMiner visual dashboard for the MRE-KDD+ Multi-Resolution Ensemble-Based OLAM framework applied to E-Commerce Customer Service Processes (Case Study 1, Figure 9).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KBMiner — MRE-KDD+ OLAM Framework">
+  <meta property="og:description" content="Modular Python prototype and interactive KBMiner visual dashboard for the MRE-KDD+ Multi-Resolution Ensemble-Based OLAM framework applied to E-Commerce Customer Service Processes (Case Study 1, Figure 9).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #0F172A;
+      --ink-2: #475569;
+      --ink-3: #64748B;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --teal: #0F766E;
+      --teal-soft: #F0FDFA;
+      --green: #16A34A;
+      --amber: #D97706;
+      --red: #DC2626;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar Contract: 1-row, 3 zones */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 0 32px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    nav.top-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      overflow-x: auto;
+    }
+
+    nav.top-nav button {
+      background: none;
+      border: none;
+      padding: 18px 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    nav.top-nav button:hover { color: var(--ink); }
+    nav.top-nav button[aria-selected="true"] {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms ease;
+    }
+    .btn-primary:hover { background: #1E293B; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); }
+
+    main.workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .meta-line {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* 4-column flat KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    /* Single-elevation panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Segmented controls & filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .seg-group button {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .seg-group button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+    }
+
+    .control-field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    select, input[type="range"], input[type="text"] {
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    select, input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--ink-3);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background: var(--bg);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: top;
+    }
+
+    tr:hover td { background: #F8FAFC; }
+
+    th.num, td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* SVG chart containers */
+    .svg-stage {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Insight list */
+    .insight-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .insight-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .insight-item:last-child { border-bottom: none; }
+
+    .insight-rule {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 4px 0;
+    }
+
+    .insight-action {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-top: 4px;
+    }
+
+    .state-text-true { color: var(--green); font-weight: 600; }
+    .state-text-false { color: var(--amber); font-weight: 600; }
+    .state-text-skipped { color: var(--ink-3); }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .inspector-box {
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .kv-item {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .kv-k { font-size: 11px; color: var(--ink-3); }
+    .kv-v { font-family: var(--font-mono); font-size: 14px; font-weight: 600; margin-top: 2px; }
+
+    .tooltip-bar {
+      min-height: 24px;
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 8px;
+    }
+
+    footer.site-footer {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 32px 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .two-col-equal { grid-template-columns: 1fr; }
+      header.topbar { padding: 0 16px; gap: 16px; }
+      main.workspace { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">KBMiner</a>
+    <nav class="top-nav" role="tablist" aria-label="KBMiner Views">
+      <button type="button" role="tab" aria-selected="true" data-tab="olap">Data Marts &amp; OLAP</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="kdt">KDT Workflow &amp; Rules</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="kvdm">KVDM Knowledge Explorer</button>
+    </nav>
+    <button type="button" class="btn-primary" id="exportCsvBtn">Export KVDM CSV</button>
+  </header>
+
+  <main class="workspace" id="top">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">MRE-KDD+ Multi-Resolution Ensemble OLAM — Case Study 1 (CSP)</h1>
+        <div class="meta-line" id="datasetMeta">
+          <span>Cuzzocrea &amp; Bringas (IJDWM, 2025)</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>Figure 9 E-Commerce Customer Service Process</span>
+          <span aria-hidden="true">&middot;</span>
+          <span id="sourceLabelText">Loading DuckDB + MLxtend snapshot...</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="kpi-grid" aria-label="Warehouse Summary Metrics">
+      <div class="kpi-cell">
+        <div class="kpi-label">D_h Product &amp; Order Mart</div>
+        <div class="kpi-value" id="kpiDh">—</div>
+        <div class="kpi-sub">Orders, returns, cancellations, CSAT</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">D_k Customer Demographics Mart</div>
+        <div class="kpi-value" id="kpiDk">—</div>
+        <div class="kpi-sub">Spending tiers, age groups, education</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">D_w Delayed Orders Mart</div>
+        <div class="kpi-value" id="kpiDw">—</div>
+        <div class="kpi-sub">Delivery transit &amp; SLA breach orders</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">KVDM (L) Ensembled Rules</div>
+        <div class="kpi-value" id="kpiKvdm">—</div>
+        <div class="kpi-sub" id="kpiRpStatus">Evaluating Mining Rule R_p...</div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DATA MARTS & OLAP EXPLORER                                   -->
+    <!-- =================================================================== -->
+    <section id="tab-olap" class="tab-section active">
+      <div class="toolbar">
+        <div class="seg-group" id="martSelector" role="group" aria-label="Select Data Mart">
+          <button type="button" class="active" data-mart="D_h">D_h Orders</button>
+          <button type="button" data-mart="D_k">D_k Customers</button>
+          <button type="button" data-mart="D_w">D_w Delayed</button>
+        </div>
+        <div class="seg-group" id="olapOpSelector" role="group" aria-label="Select OLAP Operator">
+          <button type="button" class="active" data-op="range">Range Aggregate (Q)</button>
+          <button type="button" data-op="pivot">Pivot (P)</button>
+          <button type="button" data-op="drill">Drill-down (U)</button>
+          <button type="button" data-op="rollup">Roll-up (R)</button>
+          <button type="button" data-op="topk">Top-K (K)</button>
+          <button type="button" data-op="mcfe">MCFE Joins</button>
+        </div>
+        <div class="control-field">
+          <label for="olapRegionFilter">Slice Region</label>
+          <select id="olapRegionFilter">
+            <option value="All">All Regions</option>
+            <option value="West">West</option>
+            <option value="North">North</option>
+            <option value="South">South</option>
+            <option value="East">East</option>
+            <option value="Central">Central</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="olapChartTitle">Range Aggregate (Q) over D_h</h2>
+              <p class="panel-subtitle" id="olapChartSubtitle">Cancellation &amp; return rates sliced across regions and product categories.</p>
+            </div>
+          </div>
+          <div class="svg-stage" id="olapChartContainer"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">MCFE Join Strategy Benchmark (DS(Q_l) &bowtie; D_w)</h2>
+              <p class="panel-subtitle">Comparing intermediate cardinality of Transform-then-Join vs Join-then-Transform.</p>
+            </div>
+          </div>
+          <div id="mcfeBenchmarkContainer"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="olapTableTitle">DuckDB OLAP Materialized Output</h2>
+            <p class="panel-subtitle" id="olapTableDesc">Exact results computed via DuckDB MCF / MCFE operators.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="olapTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: KDT WORKFLOW & MINING RULES                                  -->
+    <!-- =================================================================== -->
+    <section id="tab-kdt" class="tab-section">
+      <div class="toolbar">
+        <div class="control-field" style="min-width: 280px;">
+          <label for="rpThresholdSlider">
+            <span>Mining Rule R_p Threshold (Regional Return+Cancel Density)</span>
+            <span class="mono" id="rpThresholdVal">35%</span>
+          </label>
+          <input type="range" id="rpThresholdSlider" min="15" max="75" step="1" value="35">
+        </div>
+        <div class="meta-line" id="rpDecisionSummary" style="margin-top: 0;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Figure 9 Knowledge Discovery Task (KDT) Execution DAG</h2>
+            <p class="panel-subtitle">Click any node to inspect its OLAP view, partition counts, or Apriori metrics. Solid blue/teal nodes executed; muted dashed nodes were skipped.</p>
+          </div>
+        </div>
+        <div class="svg-stage" id="kdtDagContainer"></div>
+        <div class="inspector-box" id="nodeInspector">
+          <strong>Node Inspector</strong> — Click a node in the Figure 9 DAG above to view its execution metrics.
+        </div>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Mining Rule R_p Regional Evidence</h2>
+              <p class="panel-subtitle">Combined return + cancellation rate per region against the active R_p threshold.</p>
+            </div>
+          </div>
+          <div class="svg-stage" id="rpEvidenceChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">KDT Execution Trace</h2>
+              <p class="panel-subtitle">Topological order, active vs skipped status, and key metrics per node.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="kdtTraceTable" style="max-height: 360px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: KVDM KNOWLEDGE EXPLORER                                      -->
+    <!-- =================================================================== -->
+    <section id="tab-kvdm" class="tab-section">
+      <div class="toolbar">
+        <div class="control-field">
+          <label for="kvdmBranchFilter">Branch</label>
+          <select id="kvdmBranchFilter">
+            <option value="All">All Branches</option>
+            <option value="Upper Branch">Upper Branch</option>
+            <option value="Lower Branch">Lower Branch</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <label for="kvdmPartitionFilter">Partition</label>
+          <select id="kvdmPartitionFilter">
+            <option value="All">All Partitions</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <label for="kvdmMinSup"><span>Min Support</span><span class="mono" id="kvdmMinSupVal">0.05</span></label>
+          <input type="range" id="kvdmMinSup" min="0.05" max="0.40" step="0.01" value="0.05">
+        </div>
+        <div class="control-field">
+          <label for="kvdmMinConf"><span>Min Confidence</span><span class="mono" id="kvdmMinConfVal">0.30</span></label>
+          <input type="range" id="kvdmMinConf" min="0.25" max="0.95" step="0.05" value="0.30">
+        </div>
+        <div class="control-field">
+          <label for="kvdmMinLift"><span>Min Lift</span><span class="mono" id="kvdmMinLiftVal">1.00</span></label>
+          <input type="range" id="kvdmMinLift" min="1.00" max="2.20" step="0.05" value="1.00">
+        </div>
+        <div class="control-field">
+          <label for="kvdmSortBy">Rank By</label>
+          <select id="kvdmSortBy">
+            <option value="interest_score">Interest Score</option>
+            <option value="lift">Lift</option>
+            <option value="confidence">Confidence</option>
+            <option value="support">Support</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Support vs. Confidence (Bubble Size = Lift)</h2>
+              <p class="panel-subtitle">Hover over any point to inspect the full association rule and branch provenance.</p>
+            </div>
+          </div>
+          <div class="svg-stage" id="kvdmScatterContainer"></div>
+          <div class="tooltip-bar" id="scatterHoverInfo">Hover over a rule marker to view details.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Average Lift by KDT Partition</h2>
+              <p class="panel-subtitle">Ensembled rule strength across Upper and Lower branches in KVDM (L).</p>
+            </div>
+          </div>
+          <div class="svg-stage" id="kvdmBarContainer"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Top Extracted Business Insights</h2>
+            <p class="panel-subtitle">Actionable Customer Service Process recommendations synthesized from KVDM cube L.</p>
+          </div>
+        </div>
+        <ul class="insight-list" id="insightsList"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">KVDM (L) Association Rule Cube</h2>
+            <p class="panel-subtitle" id="kvdmCountLabel">Showing filtered rules from KVDM cube L.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="kvdmTableWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>MRE-KDD+ OLAM Prototype (Python 3.11 · DuckDB · MLxtend · NetworkX · Streamlit · Pytest)</span>
+    <span>Run locally: <code class="mono">streamlit run app.py</code> &middot; <code class="mono">pytest -v</code></span>
+  </footer>
+
+  <script>
+    (function () {
+      let DATA = null;
+      const state = {
+        activeTab: 'olap',
+        mart: 'D_h',
+        olapOp: 'range',
+        olapRegion: 'All',
+        rpThreshold: 0.35,
+        selectedNodeId: 'R_p',
+        kvdmBranch: 'All',
+        kvdmPartition: 'All',
+        kvdmMinSup: 0.05,
+        kvdmMinConf: 0.30,
+        kvdmMinLift: 1.00,
+        kvdmSortBy: 'interest_score',
+      };
+
+      const fmtInt = (n) => Number(n || 0).toLocaleString('en-US');
+      const fmtPct = (v) => (Number(v || 0) * 100).toFixed(1) + '%';
+      const fmtNum = (v, d = 2) => Number(v || 0).toFixed(d);
+
+      function getCurrentRun() {
+        const obs = DATA.runs.rp_true.rp.observed;
+        const passed = obs > state.rpThreshold;
+        const base = passed ? DATA.runs.rp_true : DATA.runs.rp_false;
+        return {
+          ...base,
+          rp: {
+            ...base.rp,
+            passed,
+            threshold: state.rpThreshold,
+            summary: `Max regional return/cancellation density = ${fmtPct(obs)} in ${base.rp.triggerRegion} (${passed ? '>' : '<='} threshold ${fmtPct(state.rpThreshold)}) -> R_p is ${passed ? 'TRUE' : 'FALSE'}.`
+          }
+        };
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderTable(container, rows, columns) {
+        if (!rows || !rows.length) {
+          container.innerHTML = '<p style="padding:16px;color:var(--ink-3);margin:0;">No rows match the active slice/filter criteria.</p>';
+          return;
+        }
+        const cols = columns || Object.keys(rows[0]).map((k) => ({ key: k, label: k, numeric: typeof rows[0][k] === 'number' }));
+        const head = cols.map((c) => `<th class="${c.numeric ? 'num' : ''}">${escapeHtml(c.label)}</th>`).join('');
+        const body = rows.slice(0, 80).map((r) => {
+          const cells = cols.map((c) => {
+            const raw = r[c.key];
+            const val = c.format ? c.format(raw, r) : (raw === null || raw === undefined ? '—' : raw);
+            return `<td class="${c.numeric ? 'num' : ''}">${escapeHtml(val)}</td>`;
+          }).join('');
+          return `<tr>${cells}</tr>`;
+        }).join('');
+        container.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      }
+
+      function renderHorizontalBars(container, items, valueKey, labelKey, opts = {}) {
+        if (!items.length) {
+          container.innerHTML = '<p style="color:var(--ink-3);">No records to chart.</p>';
+          return;
+        }
+        const W = 680;
+        const rowH = 30;
+        const topPad = 14;
+        const leftPad = opts.leftPad || 180;
+        const rightPad = 76;
+        const H = topPad + items.length * rowH + 20;
+        const maxVal = Math.max(opts.maxVal || 0, ...items.map((d) => Number(d[valueKey]) || 0), 0.01);
+        const barW = W - leftPad - rightPad;
+
+        const bars = items.map((d, i) => {
+          const val = Number(d[valueKey]) || 0;
+          const y = topPad + i * rowH;
+          const w = Math.max(2, (val / maxVal) * barW);
+          const color = opts.colorFn ? opts.colorFn(d, i) : '#2563EB';
+          const lbl = String(d[labelKey]);
+          const shortLbl = lbl.length > 26 ? lbl.slice(0, 25) + '…' : lbl;
+          const valText = opts.formatVal ? opts.formatVal(val) : fmtNum(val, 2);
+          return `
+            <text x="${leftPad - 10}" y="${y + 16}" text-anchor="end" font-size="12" fill="#334155">${escapeHtml(shortLbl)}</text>
+            <rect x="${leftPad}" y="${y + 4}" width="${w.toFixed(1)}" height="18" rx="4" fill="${color}" />
+            <text x="${(leftPad + w + 8).toFixed(1)}" y="${y + 17}" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0F172A">${escapeHtml(valText)}</text>
+          `;
+        }).join('');
+
+        let thresholdLine = '';
+        if (typeof opts.threshold === 'number') {
+          const tx = leftPad + Math.min(1, opts.threshold / maxVal) * barW;
+          thresholdLine = `
+            <line x1="${tx.toFixed(1)}" y1="6" x2="${tx.toFixed(1)}" y2="${H - 12}" stroke="#DC2626" stroke-width="2" stroke-dasharray="5 4" />
+            <text x="${(tx + 6).toFixed(1)}" y="14" font-size="11" font-weight="600" fill="#DC2626">R_p = ${fmtPct(opts.threshold)}</text>
+          `;
+        }
+
+        container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${bars}${thresholdLine}</svg>`;
+      }
+
+      // ------------------------------------------------------------------
+      // TAB 1: OLAP EXPLORER
+      // ------------------------------------------------------------------
+      function renderOlapTab() {
+        const olap = DATA.olap;
+        const chartEl = document.getElementById('olapChartContainer');
+        const tableEl = document.getElementById('olapTableWrap');
+        const titleEl = document.getElementById('olapChartTitle');
+        const subEl = document.getElementById('olapChartSubtitle');
+        const tblTitle = document.getElementById('olapTableTitle');
+
+        // MCFE benchmark panel
+        const mcfe = olap.mcfeComparison;
+        const reduction = Math.round((1 - (mcfe.transformThenJoin.leftInputRows / Math.max(1, mcfe.joinThenTransform.leftInputRows))) * 100);
+        document.getElementById('mcfeBenchmarkContainer').innerHTML = `
+          <div class="kv-grid">
+            <div class="kv-item">
+              <div class="kv-k">Transform-then-Join Input (Left &times; Right)</div>
+              <div class="kv-v">${fmtInt(mcfe.transformThenJoin.leftInputRows)} &times; ${fmtInt(mcfe.transformThenJoin.rightInputRows)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Join-then-Transform Input (Left &times; Right)</div>
+              <div class="kv-v">${fmtInt(mcfe.joinThenTransform.leftInputRows)} &times; ${fmtInt(mcfe.joinThenTransform.rightInputRows)}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Matched Weekend Severe/Critical Delays</div>
+              <div class="kv-v">${fmtInt(mcfe.transformThenJoin.outputRows)} orders</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Left-Side Join Pruning Gain</div>
+              <div class="kv-v" style="color:var(--green);">-${reduction}% rows before join</div>
+            </div>
+          </div>
+          <p class="panel-subtitle" style="margin-top:14px;">Both MCFE variants return identical output cardinality (${fmtInt(mcfe.transformThenJoin.outputRows)} rows), while Transform-then-Join slices D_h and D_w prior to joining.</p>
+        `;
+
+        const reg = state.olapRegion;
+        const filterReg = (rows) => reg === 'All' ? rows : rows.filter((r) => r.region === reg);
+
+        if (state.olapOp === 'mcfe') {
+          titleEl.textContent = 'MCFE Multi-Mart Join Cardinality Comparison';
+          subEl.textContent = 'Input rows processed before join vs final matched output rows (D_h ⋈ D_w).';
+          tblTitle.textContent = 'MCFE Strategy Comparison Table';
+          const compRows = [
+            { strategy: 'Transform-then-Join', left_rows: mcfe.transformThenJoin.leftInputRows, right_rows: mcfe.transformThenJoin.rightInputRows, output_rows: mcfe.transformThenJoin.outputRows },
+            { strategy: 'Join-then-Transform', left_rows: mcfe.joinThenTransform.leftInputRows, right_rows: mcfe.joinThenTransform.rightInputRows, output_rows: mcfe.joinThenTransform.outputRows },
+          ];
+          renderHorizontalBars(chartEl, compRows, 'left_rows', 'strategy', {
+            formatVal: (v) => fmtInt(v) + ' left rows',
+            colorFn: (_, i) => i === 0 ? '#16A34A' : '#64748B',
+          });
+          renderTable(tableEl, compRows, [
+            { key: 'strategy', label: 'MCFE Strategy' },
+            { key: 'left_rows', label: 'Left Input Rows', numeric: true, format: fmtInt },
+            { key: 'right_rows', label: 'Right Input Rows', numeric: true, format: fmtInt },
+            { key: 'output_rows', label: 'Output Rows', numeric: true, format: fmtInt },
+          ]);
+          return;
+        }
+
+        if (state.mart === 'D_h') {
+          if (state.olapOp === 'pivot') {
+            titleEl.textContent = 'Pivot (P): Cancellation Rate (%) — Product Category × Region';
+            subEl.textContent = 'Cross-tabulated in DuckDB using native PIVOT over D_h.';
+            tblTitle.textContent = 'D_h Pivoted Cube (Cancellation %)';
+            const rows = olap.dhCancelPivot;
+            const avgByCat = rows.map((r) => {
+              const vals = ['Central', 'East', 'North', 'South', 'West'].map((k) => Number(r[k] || 0));
+              return { product_category: r.product_category, avg_pct: vals.reduce((a, b) => a + b, 0) / vals.length };
+            }).sort((a, b) => b.avg_pct - a.avg_pct);
+            renderHorizontalBars(chartEl, avgByCat, 'avg_pct', 'product_category', { formatVal: (v) => v.toFixed(1) + '%' });
+            renderTable(tableEl, rows);
+          } else if (state.olapOp === 'drill') {
+            titleEl.textContent = 'Drill-down (U): Geography Hierarchy (Region -> Customer City)';
+            subEl.textContent = 'Descended one level in Geography hierarchy on D_h.';
+            tblTitle.textContent = 'D_h City-Level Breakdown';
+            const rows = filterReg(olap.dhDrillGeography).sort((a, b) => b.cancel_rate - a.cancel_rate);
+            renderHorizontalBars(chartEl, rows.slice(0, 10), 'cancel_rate', 'customer_city', { formatVal: fmtPct });
+            renderTable(tableEl, rows, [
+              { key: 'region', label: 'Region' },
+              { key: 'customer_city', label: 'Customer City' },
+              { key: 'orders', label: 'Orders', numeric: true, format: fmtInt },
+              { key: 'cancel_rate', label: 'Cancel Rate', numeric: true, format: fmtPct },
+              { key: 'return_rate', label: 'Return Rate', numeric: true, format: fmtPct },
+              { key: 'avg_csat', label: 'Avg CSAT', numeric: true, format: (v) => fmtNum(v, 2) },
+            ]);
+          } else if (state.olapOp === 'rollup') {
+            titleEl.textContent = 'Roll-up (R): Time Hierarchy (Month -> Quarter)';
+            subEl.textContent = 'Rolled up temporal granularity to order_year + order_quarter.';
+            tblTitle.textContent = 'D_h Quarterly Roll-up';
+            const rows = olap.dhRollupTime;
+            renderHorizontalBars(chartEl, rows, 'orders', 'order_quarter', { formatVal: (v) => fmtInt(v) + ' orders' });
+            renderTable(tableEl, rows, [
+              { key: 'order_year', label: 'Year', numeric: true },
+              { key: 'order_quarter', label: 'Quarter' },
+              { key: 'orders', label: 'Orders', numeric: true, format: fmtInt },
+              { key: 'cancel_rate', label: 'Cancel Rate', numeric: true, format: fmtPct },
+              { key: 'avg_price', label: 'Avg Item Price', numeric: true, format: (v) => fmtNum(v, 2) },
+            ]);
+          } else if (state.olapOp === 'topk') {
+            titleEl.textContent = 'Top-K (K=10): Highest Cancellation Cities in D_h';
+            subEl.textContent = 'Ranked descending by total cancelled orders.';
+            tblTitle.textContent = 'Top 10 Cancellation Cities';
+            const rows = filterReg(olap.topCancellationCities);
+            renderHorizontalBars(chartEl, rows, 'cancellations', 'customer_city', { formatVal: (v) => fmtInt(v) + ' cancels' });
+            renderTable(tableEl, rows, [
+              { key: 'customer_city', label: 'City' },
+              { key: 'region', label: 'Region' },
+              { key: 'orders', label: 'Orders', numeric: true, format: fmtInt },
+              { key: 'cancellations', label: 'Cancellations', numeric: true, format: fmtInt },
+              { key: 'cancel_rate', label: 'Cancel Rate', numeric: true, format: fmtPct },
+              { key: 'avg_csat', label: 'Avg CSAT', numeric: true, format: (v) => fmtNum(v, 2) },
+            ]);
+          } else {
+            titleEl.textContent = 'Range Aggregate (Q): Product Category × Region in D_h';
+            subEl.textContent = 'Top product-region cells by cancellation rate.';
+            tblTitle.textContent = 'D_h Regional & Product Aggregation';
+            const rows = filterReg(olap.dhByRegionCategory).sort((a, b) => b.cancel_rate - a.cancel_rate);
+            const chartRows = rows.slice(0, 10).map((r) => ({ ...r, label: `${r.region} · ${r.product_category}` }));
+            renderHorizontalBars(chartEl, chartRows, 'cancel_rate', 'label', { formatVal: fmtPct });
+            renderTable(tableEl, rows, [
+              { key: 'region', label: 'Region' },
+              { key: 'product_category', label: 'Product Category' },
+              { key: 'orders', label: 'Orders', numeric: true, format: fmtInt },
+              { key: 'cancel_rate', label: 'Cancel Rate', numeric: true, format: fmtPct },
+              { key: 'return_rate', label: 'Return Rate', numeric: true, format: fmtPct },
+              { key: 'avg_price', label: 'Avg Price', numeric: true, format: (v) => fmtNum(v, 0) },
+              { key: 'avg_csat', label: 'Avg CSAT', numeric: true, format: (v) => fmtNum(v, 2) },
+            ]);
+          }
+        } else if (state.mart === 'D_k') {
+          titleEl.textContent = 'Customer Info Mart (D_k): Age Group × Education × Spending Tier';
+          subEl.textContent = 'Aggregated customer cancellation rates feeding Lower Branch Q_o -> Q_s.';
+          tblTitle.textContent = 'D_k Customer Demographics Cube';
+          const rows = olap.dkByAgeEducation;
+          const chartRows = rows.slice(0, 10).map((r) => ({ ...r, label: `${r.age_group} · ${r.education_level} · ${r.spending_tier}` }));
+          renderHorizontalBars(chartEl, chartRows, 'avg_cancel_rate', 'label', {
+            formatVal: fmtPct,
+            leftPad: 230,
+            colorFn: (d) => d.age_group === 'Age>40' ? '#0F766E' : '#2563EB',
+          });
+          renderTable(tableEl, rows, [
+            { key: 'age_group', label: 'Age Group' },
+            { key: 'education_level', label: 'Education Level' },
+            { key: 'spending_tier', label: 'Spending Tier' },
+            { key: 'customers', label: 'Customers', numeric: true, format: fmtInt },
+            { key: 'avg_spending', label: 'Avg Spending', numeric: true, format: (v) => fmtNum(v, 0) },
+            { key: 'avg_cancel_rate', label: 'Avg Cancel Rate', numeric: true, format: fmtPct },
+            { key: 'avg_csat', label: 'Avg CSAT', numeric: true, format: (v) => fmtNum(v, 2) },
+          ]);
+        } else {
+          titleEl.textContent = 'Delayed Orders Mart (D_w): Region × Delay Severity × Weekend';
+          subEl.textContent = 'Orders experiencing delivery transit delays or support SLA breaches.';
+          tblTitle.textContent = 'D_w Delayed Orders Cube';
+          const rows = filterReg(olap.dwByRegionSeverity);
+          const chartRows = rows.slice(0, 10).map((r) => ({
+            ...r,
+            label: `${r.region} · ${r.delay_severity} (${r.is_weekend ? 'Wknd' : 'Wkdy'})`,
+          }));
+          renderHorizontalBars(chartEl, chartRows, 'delayed_orders', 'label', {
+            formatVal: (v) => fmtInt(v) + ' orders',
+            leftPad: 220,
+            colorFn: (d) => d.delay_severity === 'Critical' ? '#DC2626' : (d.delay_severity === 'Severe' ? '#D97706' : '#2563EB'),
+          });
+          renderTable(tableEl, rows, [
+            { key: 'region', label: 'Region' },
+            { key: 'delay_severity', label: 'Severity' },
+            { key: 'is_weekend', label: 'Weekend', format: (v) => v ? 'Weekend' : 'Weekday' },
+            { key: 'delayed_orders', label: 'Delayed Orders', numeric: true, format: fmtInt },
+            { key: 'avg_resp_delay_min', label: 'Avg Resp Delay (m)', numeric: true, format: (v) => fmtNum(v, 1) },
+            { key: 'cancel_rate', label: 'Cancel Rate', numeric: true, format: fmtPct },
+            { key: 'avg_csat', label: 'Avg CSAT', numeric: true, format: (v) => fmtNum(v, 2) },
+          ]);
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // TAB 2: KDT WORKFLOW & MINING RULES (FIGURE 9 DAG)
+      // ------------------------------------------------------------------
+      function renderKdtTab() {
+        const run = getCurrentRun();
+        document.getElementById('rpThresholdVal').textContent = fmtPct(state.rpThreshold);
+        document.getElementById('rpDecisionSummary').innerHTML = `
+          <span class="${run.rp.passed ? 'state-text-true' : 'state-text-false'}">R_p = ${run.rp.passed ? 'TRUE' : 'FALSE'}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>${escapeHtml(run.rp.summary)}</span>
+        `;
+
+        // Render Figure 9 SVG DAG
+        const W = 1220;
+        const H = 470;
+        const xScale = (layer) => 78 + layer * 150;
+        const yScale = (rowSlot) => 270 - rowSlot * 52;
+
+        const nodeMap = {};
+        run.nodes.forEach((n) => { nodeMap[n.id] = n; });
+
+        const defs = `
+          <defs>
+            <marker id="arrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"></path>
+            </marker>
+            <marker id="arrowInactive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#CBD5E1"></path>
+            </marker>
+          </defs>
+        `;
+
+        const edgesSvg = run.edges.map((e) => {
+          const s = nodeMap[e.source];
+          const t = nodeMap[e.target];
+          const x1 = xScale(s.layer) + 48;
+          const y1 = yScale(s.rowSlot);
+          const x2 = xScale(t.layer) - 52;
+          const y2 = yScale(t.rowSlot);
+          const mx = (x1 + x2) / 2;
+          const my = (y1 + y2) / 2;
+          const stroke = e.active ? '#2563EB' : '#CBD5E1';
+          const dash = e.active ? '' : 'stroke-dasharray="5 4"';
+          const marker = e.active ? 'url(#arrowActive)' : 'url(#arrowInactive)';
+          return `
+            <path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${e.active ? 2.2 : 1.4}" ${dash} marker-end="${marker}" />
+            ${e.label ? `<text x="${mx}" y="${my - 6}" text-anchor="middle" font-size="10" font-weight="${e.active ? 600 : 400}" fill="${e.active ? '#1E3A8A' : '#94A3B8'}">${escapeHtml(e.label)}</text>` : ''}
+          `;
+        }).join('');
+
+        const nodesSvg = run.nodes.map((n) => {
+          const cx = xScale(n.layer);
+          const cy = yScale(n.rowSlot);
+          const isExec = n.status === 'EXECUTED';
+          const isSelected = state.selectedNodeId === n.id;
+          let fill = '#F1F5F9';
+          let stroke = '#CBD5E1';
+          let textFill = '#64748B';
+          if (isExec) {
+            if (n.type === 'MINING_RULE') { fill = '#FEF3C7'; stroke = '#D97706'; textFill = '#92400E'; }
+            else if (n.type === 'ENSEMBLE_KVDM') { fill = '#DCFCE7'; stroke = '#16A34A'; textFill = '#166534'; }
+            else if (n.branch === 'Upper Branch') { fill = '#EFF6FF'; stroke = '#2563EB'; textFill = '#1E3A8A'; }
+            else { fill = '#F0FDFA'; stroke = '#0F766E'; textFill = '#115E59'; }
+          }
+          const sw = isSelected ? 3 : 1.6;
+          return `
+            <g class="dag-node" data-nid="${escapeHtml(n.id)}" style="cursor:pointer;">
+              <rect x="${cx - 48}" y="${cy - 22}" width="96" height="44" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${isExec ? '' : 'stroke-dasharray="4 3"'} />
+              <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="${textFill}">${escapeHtml(n.id)}</text>
+              <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9.5" fill="${textFill}">${escapeHtml(n.type.replace('_', ' '))}</text>
+            </g>
+          `;
+        }).join('');
+
+        // Subtle branch lane separators
+        const laneBg = `
+          <text x="16" y="24" font-size="11" font-weight="600" fill="#2563EB">Upper Branch: Product &amp; Time Cancellations (D_h, D_w)</text>
+          <line x1="16" y1="260" x2="${W - 16}" y2="260" stroke="#E2E8F0" stroke-dasharray="4 4" />
+          <text x="16" y="280" font-size="11" font-weight="600" fill="#0F766E">Lower Branch: Customer Demographics &amp; Spending (D_k)</text>
+        `;
+
+        const dagContainer = document.getElementById('kdtDagContainer');
+        dagContainer.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Figure 9 KDT Execution DAG">${defs}${laneBg}${edgesSvg}${nodesSvg}</svg>`;
+
+        dagContainer.querySelectorAll('.dag-node').forEach((g) => {
+          g.addEventListener('click', () => {
+            state.selectedNodeId = g.getAttribute('data-nid');
+            renderKdtTab();
+          });
+        });
+
+        // Node Inspector
+        const sel = nodeMap[state.selectedNodeId] || nodeMap['R_p'];
+        if (sel) {
+          const metricEntries = Object.entries(sel.metrics || {}).filter(([k]) => k !== 'breakdown');
+          const kvHtml = metricEntries.length
+            ? `<div class="kv-grid">${metricEntries.map(([k, v]) => `<div class="kv-item"><div class="kv-k">${escapeHtml(k)}</div><div class="kv-v">${escapeHtml(v)}</div></div>`).join('')}</div>`
+            : '';
+          document.getElementById('nodeInspector').innerHTML = `
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <strong>${escapeHtml(sel.label)}</strong>
+              <span class="mono ${sel.status === 'EXECUTED' ? 'state-text-true' : 'state-text-skipped'}">${escapeHtml(sel.status)} &middot; ${escapeHtml(sel.branch)}</span>
+            </div>
+            <p style="margin:6px 0 0;color:var(--ink-2);">${escapeHtml(sel.description)}</p>
+            ${kvHtml}
+          `;
+        }
+
+        // R_p Regional breakdown bar chart with threshold line
+        const rpRows = Object.entries(run.rp.breakdown).map(([region, density]) => ({ region, density }));
+        renderHorizontalBars(document.getElementById('rpEvidenceChart'), rpRows, 'density', 'region', {
+          formatVal: fmtPct,
+          threshold: state.rpThreshold,
+          maxVal: Math.max(0.78, state.rpThreshold + 0.05),
+          leftPad: 90,
+          colorFn: (d) => d.density > state.rpThreshold ? '#DC2626' : '#2563EB',
+        });
+
+        // Execution trace table
+        const traceRows = run.nodes.map((n) => {
+          const m = Object.entries(n.metrics || {})
+            .filter(([k]) => k !== 'breakdown' && k !== 'status')
+            .map(([k, v]) => `${k}=${v}`)
+            .join(', ');
+          return { node: n.id, branch: n.branch, status: n.status, metrics: m || '—' };
+        });
+        renderTable(document.getElementById('kdtTraceTable'), traceRows, [
+          { key: 'node', label: 'Node' },
+          { key: 'branch', label: 'Branch' },
+          { key: 'status', label: 'Status' },
+          { key: 'metrics', label: 'Metrics' },
+        ]);
+      }
+
+      // ------------------------------------------------------------------
+      // TAB 3: KVDM KNOWLEDGE EXPLORER
+      // ------------------------------------------------------------------
+      function getFilteredRules() {
+        const run = getCurrentRun();
+        let rules = run.rules.slice();
+        if (state.kvdmBranch !== 'All') rules = rules.filter((r) => r.branch === state.kvdmBranch);
+        if (state.kvdmPartition !== 'All') rules = rules.filter((r) => r.partition === state.kvdmPartition);
+        rules = rules.filter(
+          (r) => r.support >= state.kvdmMinSup && r.confidence >= state.kvdmMinConf && r.lift >= state.kvdmMinLift
+        );
+        rules.sort((a, b) => Number(b[state.kvdmSortBy]) - Number(a[state.kvdmSortBy]));
+        return rules;
+      }
+
+      function renderKvdmTab() {
+        const run = getCurrentRun();
+
+        // Populate partition dropdown dynamically
+        const partSel = document.getElementById('kvdmPartitionFilter');
+        const uniqueParts = ['All', ...Array.from(new Set(run.rules.map((r) => r.partition)))];
+        if (!uniqueParts.includes(state.kvdmPartition)) state.kvdmPartition = 'All';
+        partSel.innerHTML = uniqueParts.map((p) => `<option value="${escapeHtml(p)}" ${p === state.kvdmPartition ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+
+        document.getElementById('kvdmMinSupVal').textContent = fmtNum(state.kvdmMinSup, 2);
+        document.getElementById('kvdmMinConfVal').textContent = fmtNum(state.kvdmMinConf, 2);
+        document.getElementById('kvdmMinLiftVal').textContent = fmtNum(state.kvdmMinLift, 2);
+
+        const filtered = getFilteredRules();
+        document.getElementById('kvdmCountLabel').textContent = `Showing ${filtered.length} of ${run.rules.length} ensembled rules in KVDM cube L (R_p = ${run.rp.passed ? 'TRUE' : 'FALSE'}).`;
+
+        // Scatter plot: Support vs Confidence (size = Lift)
+        const scatterEl = document.getElementById('kvdmScatterContainer');
+        const W = 680, H = 330, padL = 56, padR = 24, padT = 20, padB = 42;
+        if (!filtered.length) {
+          scatterEl.innerHTML = '<p style="color:var(--ink-3);padding:20px;">No rules satisfy the selected Support / Confidence / Lift thresholds.</p>';
+        } else {
+          const maxSup = Math.max(0.3, ...filtered.map((r) => r.support)) * 1.08;
+          const xPos = (s) => padL + (s / maxSup) * (W - padL - padR);
+          const yPos = (c) => H - padB - c * (H - padT - padB);
+          const partColors = {
+            'Upper Branch': '#2563EB',
+            'Lower Branch': '#0F766E',
+          };
+
+          const gridLines = [0.2, 0.4, 0.6, 0.8, 1.0].map((v) => {
+            const y = yPos(v);
+            return `
+              <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" />
+              <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">${Math.round(v * 100)}%</text>
+            `;
+          }).join('');
+
+          const dots = filtered.map((r, i) => {
+            const cx = xPos(r.support);
+            const cy = yPos(r.confidence);
+            const rad = Math.max(5, Math.min(16, 4 + (r.lift - 1) * 8));
+            const color = partColors[r.branch] || '#2563EB';
+            return `<circle class="rule-dot" data-idx="${i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${color}" fill-opacity="0.72" stroke="#0F172A" stroke-width="0.9" style="cursor:pointer;" />`;
+          }).join('');
+
+          scatterEl.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Support vs Confidence scatter plot">
+              ${gridLines}
+              <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94A3B8" />
+              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94A3B8" />
+              <text x="${(padL + W - padR) / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="#475569">Support</text>
+              <text x="16" y="${(padT + H - padB) / 2}" text-anchor="middle" font-size="11.5" fill="#475569" transform="rotate(-90 16 ${(padT + H - padB) / 2})">Confidence</text>
+              ${dots}
+            </svg>
+          `;
+
+          scatterEl.querySelectorAll('.rule-dot').forEach((el) => {
+            el.addEventListener('mouseenter', () => {
+              const r = filtered[Number(el.getAttribute('data-idx'))];
+              document.getElementById('scatterHoverInfo').innerHTML =
+                `<span class="mono" style="color:var(--ink);font-weight:600;">${escapeHtml(r.rule_text)}</span> &middot; ${escapeHtml(r.branch)} &middot; sup ${fmtNum(r.support, 3)} &middot; conf ${fmtPct(r.confidence)} &middot; lift ${fmtNum(r.lift, 2)}`;
+            });
+          });
+        }
+
+        // Partition Avg Lift bar chart
+        renderHorizontalBars(document.getElementById('kvdmBarContainer'), run.branchSummary, 'avg_lift', 'partition', {
+          leftPad: 205,
+          formatVal: (v) => fmtNum(v, 2) + 'x',
+          colorFn: (d) => d.branch === 'Upper Branch' ? '#2563EB' : '#0F766E',
+        });
+
+        // Business Insights
+        const insightsHtml = run.insights.map((ins, idx) => `
+          <li class="insight-item">
+            <div class="meta-line" style="margin-top:0;">
+              <strong>0${idx + 1}.</strong>
+              <span>${escapeHtml(ins.branch)}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>${escapeHtml(ins.partition)}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span class="mono">sup ${fmtNum(ins.support, 3)} / conf ${fmtPct(ins.confidence)} / lift ${fmtNum(ins.lift, 2)}</span>
+            </div>
+            <div class="insight-rule">${escapeHtml(ins.rule_text)}</div>
+            <div class="insight-action">${escapeHtml(ins.recommendation)}</div>
+          </li>
+        `).join('');
+        document.getElementById('insightsList').innerHTML = insightsHtml || '<li class="insight-item">No insights extracted.</li>';
+
+        // KVDM Table
+        renderTable(document.getElementById('kvdmTableWrap'), filtered, [
+          { key: 'rule_id', label: 'Rule ID' },
+          { key: 'branch', label: 'Branch' },
+          { key: 'partition', label: 'Partition' },
+          { key: 'rule_text', label: 'Association Rule' },
+          { key: 'support', label: 'Support', numeric: true, format: (v) => fmtNum(v, 3) },
+          { key: 'confidence', label: 'Confidence', numeric: true, format: fmtPct },
+          { key: 'lift', label: 'Lift', numeric: true, format: (v) => fmtNum(v, 2) },
+          { key: 'matched_records', label: 'Matched', numeric: true, format: fmtInt },
+          { key: 'interest_score', label: 'Interest', numeric: true, format: (v) => fmtNum(v, 3) },
+        ]);
+      }
+
+      function updateKpis() {
+        const run = getCurrentRun();
+        document.getElementById('sourceLabelText').textContent = DATA.sourceLabel;
+        document.getElementById('kpiDh').textContent = fmtInt(DATA.marts.D_h.rowCount);
+        document.getElementById('kpiDk').textContent = fmtInt(DATA.marts.D_k.rowCount);
+        document.getElementById('kpiDw').textContent = fmtInt(DATA.marts.D_w.rowCount);
+        document.getElementById('kpiKvdm').textContent = fmtInt(run.rules.length);
+        document.getElementById('kpiRpStatus').innerHTML =
+          `R_p = <span class="${run.rp.passed ? 'state-text-true' : 'state-text-false'}">${run.rp.passed ? 'TRUE' : 'FALSE'}</span> (${fmtPct(run.rp.observed)} vs ${fmtPct(state.rpThreshold)})`;
+      }
+
+      function renderAll() {
+        updateKpis();
+        renderOlapTab();
+        renderKdtTab();
+        renderKvdmTab();
+      }
+
+      function wireEvents() {
+        document.querySelectorAll('nav.top-nav button[data-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-tab');
+            state.activeTab = tab;
+            document.querySelectorAll('nav.top-nav button').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+            document.querySelectorAll('.tab-section').forEach((s) => s.classList.toggle('active', s.id === `tab-${tab}`));
+          });
+        });
+
+        document.querySelectorAll('#martSelector button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mart = btn.getAttribute('data-mart');
+            document.querySelectorAll('#martSelector button').forEach((b) => b.classList.toggle('active', b === btn));
+            renderOlapTab();
+          });
+        });
+
+        document.querySelectorAll('#olapOpSelector button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.olapOp = btn.getAttribute('data-op');
+            document.querySelectorAll('#olapOpSelector button').forEach((b) => b.classList.toggle('active', b === btn));
+            renderOlapTab();
+          });
+        });
+
+        document.getElementById('olapRegionFilter').addEventListener('change', (e) => {
+          state.olapRegion = e.target.value;
+          renderOlapTab();
+        });
+
+        document.getElementById('rpThresholdSlider').addEventListener('input', (e) => {
+          state.rpThreshold = Number(e.target.value) / 100;
+          updateKpis();
+          renderKdtTab();
+          renderKvdmTab();
+        });
+
+        document.getElementById('kvdmBranchFilter').addEventListener('change', (e) => {
+          state.kvdmBranch = e.target.value;
+          renderKvdmTab();
+        });
+        document.getElementById('kvdmPartitionFilter').addEventListener('change', (e) => {
+          state.kvdmPartition = e.target.value;
+          renderKvdmTab();
+        });
+        document.getElementById('kvdmMinSup').addEventListener('input', (e) => {
+          state.kvdmMinSup = Number(e.target.value);
+          renderKvdmTab();
+        });
+        document.getElementById('kvdmMinConf').addEventListener('input', (e) => {
+          state.kvdmMinConf = Number(e.target.value);
+          renderKvdmTab();
+        });
+        document.getElementById('kvdmMinLift').addEventListener('input', (e) => {
+          state.kvdmMinLift = Number(e.target.value);
+          renderKvdmTab();
+        });
+        document.getElementById('kvdmSortBy').addEventListener('change', (e) => {
+          state.kvdmSortBy = e.target.value;
+          renderKvdmTab();
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const rules = getFilteredRules();
+          if (!rules.length) return;
+          const cols = ['rule_id', 'branch', 'partition', 'rule_text', 'support', 'confidence', 'lift', 'matched_records', 'interest_score'];
+          const csv = [
+            cols.join(','),
+            ...rules.map((r) => cols.map((c) => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(',')),
+          ].join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'kvdm_rules_case_study_1.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      fetch('./mre_kdd_snapshot.json')
+        .then((res) => {
+          if (!res.ok) throw new Error('Failed to load mre_kdd_snapshot.json');
+          return res.json();
+        })
+        .then((json) => {
+          DATA = json;
+          wireEvents();
+          renderAll();
+        })
+        .catch((err) => {
+          document.getElementById('sourceLabelText').textContent = 'Error loading pipeline snapshot: ' + err.message;
+        });
+    })();
+  </script>
+</body>
+</html>

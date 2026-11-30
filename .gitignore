@@ -1,0 +1,21 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Node / Vite
+node_modules/
+
+# Environment & secrets
+.env
+.env.*
+
+# Large raw datasets
+*.csv
